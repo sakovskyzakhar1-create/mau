@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Краш-тест телефонів</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <div id="game-container">
+  <button id="menu-btn">☰ Меню</button>
+  <div id="title-screen">
+    <div id="ts-title">КРАШ-ТЕСТ<br><span>ТЕЛЕФОНІВ</span> 📱💥</div>
+    <div id="ts-sub">Кидай телефони й ноутбуки, ламай екрани, заробляй гроші</div>
+    <button id="ts-play">▶ ГРАТИ</button>
+    <div id="ts-bottom"><button id="ts-help">❔ Як грати</button><button id="ts-ver">Версія <span id="ts-ver-num"></span></button></div>
+    <div id="help-modal"><div id="help-box">
+      <h2>❔ Як грати</h2>
+      <div class="hp-sec">🚶 Рух</div>
+      <div class="hp-row"><kbd>WASD</kbd><span>ходьба</span></div>
+      <div class="hp-row"><kbd>Shift</kbd><span>біг</span></div>
+      <div class="hp-row"><kbd>Пробіл</kbd><span>стрибок</span></div>
+      <div class="hp-row"><kbd>ПКМ + мишка</kbd><span>повертати камеру</span></div>
+      <div class="hp-sec">📱 Телефон</div>
+      <div class="hp-row"><kbd>G</kbd><span>кинути телефон / ноутбук (ноутбуки платять ×3–×6)</span></div>
+      <div class="hp-row"><kbd>E</kbd><span>підняти з землі, ліфт, відкрити магазин, каса (ремонт 20 грн для телефона, 100 грн для ноутбука, 8 с)</span></div>
+      <div class="hp-row"><kbd>P</kbd><span>відкрити / сховати телефон чи ноутбук</span></div>
+      <div class="hp-row"><kbd>F</kbd><span>екран на весь розмір</span></div>
+      <div class="hp-row"><kbd>M</kbd><span>показати задню кришку</span></div>
+      <div class="hp-row"><kbd>U</kbd><span>розкласти / скласти (iPhone Duo, Tri-Fold)</span></div>
+      <div class="hp-sec">💻 Ноутбук</div>
+      <div class="hp-row"><kbd>1 · 2 · 3</kbd><span>запустити гру (Geometry Dash, Змійка, Блокнот); екран сенсорний, клавіатура теж працює</span></div>
+      <div class="hp-row"><kbd>Esc</kbd><span>вийти з гри на ноутбуці</span></div>
+      <div class="hp-sec">🏪 Вулиця магазинів</div>
+      <div class="hp-row"><kbd>📱 схід</kbd><span>Samsung, Xiaomi, POCO, iPhone; Nokia — біля башти</span></div>
+      <div class="hp-row"><kbd>💻 захід</kbd><span>Acer, Lenovo, ASUS, HP (ноутбуки 1000–2000 грн)</span></div>
+      <div class="hp-row"><kbd>🔁</kbd><span>новий пристрій купуєш, лише коли старий у тебе в руках: кинув — підніми (E) і неси в магазин</span></div>
+      <div class="hp-row"><kbd>🔧</kbd><span>ремонт тільки в магазині того бренду, де купив</span></div>
+      <div class="hp-sec">💡 У грі</div>
+      <div class="hp-row"><kbd>H</kbd><span>відкрити цю довідку прямо під час гри</span></div>
+      <div class="hp-row"><kbd>☰ Меню</kbd><span>кнопка справа зверху: вийти в головне меню (потім «Продовжити»)</span></div>
+      <button id="help-close">Зрозуміло</button>
+    </div></div>
+    <div id="ver-modal"><div id="ver-box"><h2>📋 Історія версій</h2><div class="cur" id="ver-cur"></div><div id="ver-list"></div><button id="ver-close">Закрити</button><div id="ver-foot">Гру робимо разом з Claude 🤝</div></div></div>
+  </div>
+  
+
+    <div id="crosshair"></div>
+    <div id="hud">
+      <div id="money-display">Баланс: 150 грн</div>
+    </div>
+
+    <div id="shop-prompt">Підказка</div>
+    <div id="toast"></div>
+    <div id="phone-alert"><div id="pa-title"></div><div id="pa-text"></div></div>
+    <div id="phone-marker"><div id="pm-arrow">➤</div><div id="pm-box"><span id="pm-ico">📱</span> <b>Твій телефон</b><br><small id="pm-dist"></small></div></div>
+
+    <!-- PHONE SHOP MODAL -->
+    <div id="phone-shop-modal">
+      <div class="shop-header">
+        <h2>Магазин телефонів</h2>
+        <button id="close-shop" style="background:#ff4444; border:none; color:#fff; padding:5px 10px; border-radius:4px; cursor:pointer;">X</button>
+      </div>
+      <div class="shop-list" id="shop-items-container"></div>
+    </div>
+
+    <!-- STORE CAROUSEL -->
+    <div id="store-modal">
+      <div id="store-title"><span id="store-name"></span><button id="st-close" style="background:#ff4444;border:none;color:#fff;padding:5px 10px;border-radius:4px;cursor:pointer;">X</button></div>
+      <div id="store-stage"><button class="st-arrow" id="st-prev">◄</button><div id="st-preview"></div><button class="st-arrow" id="st-next">►</button></div>
+      <div id="st-name"></div><div id="st-info"></div><div id="st-colors"></div><div id="st-counter"></div>
+      <button class="st-btn" id="st-buy">Купити</button>
+      <small style="color:#777">← → гортати · ↑ ↓ колір · Enter купити · Esc закрити</small>
+    </div>
+    <div id="repair-box"><div id="rb-text">🔧 Ремонт…</div><div id="rb-bar"><div id="rb-fill"></div></div></div>
+
+    <!-- MOBILE CONTROLS -->
+    <div id="mobile-controls">
+      <div id="joystick-zone"><div id="joystick-handle"></div></div>
+      <div id="camera-touch-zone"></div>
+      <div class="btn-group">
+        <button class="action-btn" id="btn-jump">СТРИБ</button>
+        <button class="action-btn" id="btn-phone">ТЕЛЕФ</button>
+        <button class="action-btn" id="btn-focus">ФОКУС</button>
+        <button class="action-btn" id="btn-flip">ЗАДНЯ</button>
+        <button class="action-btn" id="btn-unfold">РОЗКЛАСТИ</button>
+        <button class="action-btn" id="btn-throw">КИНУТИ</button>
+      </div>
+    </div>
+
+    <!-- LAPTOP OVERLAY -->
+    <div id="laptop-overlay">
+      <div id="lap-lid">
+        <div id="lap-cam"></div>
+        <div id="lap-screen">
+          <div id="lap-desktop">
+            <div class="lap-bar"><span id="lap-name">Laptop</span><span id="lap-hp">Стан: 100%</span><span>🔋 100%</span></div>
+            <div id="lap-apps"></div>
+            <div id="lap-hint">👆 Торкайся іконок мишкою / пальцем або тисни <b>1 · 2 · 3</b> на клавіатурі</div>
+          </div>
+          <div class="lap-app" id="lap-gd-app">
+            <div class="lap-app-h"><span><b>Geometry Dash</b> · Пробіл / ↑ / W / дотик = стрибок</span><span id="lap-gd-score">0</span><button class="lap-close">X</button></div>
+            <canvas id="lap-gd-canvas" width="600" height="351"></canvas>
+          </div>
+          <div class="lap-app" id="lap-snake-app">
+            <div class="lap-app-h"><span><b>Змійка</b> · стрілки / WASD / дотик</span><span id="lap-snake-score">0</span><button class="lap-close">X</button></div>
+            <canvas id="lap-snake-canvas" width="600" height="330"></canvas>
+          </div>
+          <div class="lap-app" id="lap-note-app">
+            <div class="lap-app-h"><span><b>Блокнот</b> · друкуй на клавіатурі</span><button class="lap-close">X</button></div>
+            <div id="lap-note"></div>
+          </div>
+          <canvas id="lap-crack-canvas" width="600" height="385"></canvas>
+        </div>
+      </div>
+      <div id="lap-base"><div id="lap-keys"></div><div id="lap-pad"></div></div>
+    </div>
+
+    <!-- PHONE OVERLAY -->
+    <div id="phone-overlay">
+      <div id="phone-hinges"></div>
+      <div id="phone-back"><div id="phone-back-cam"></div><div id="phone-back-logo"></div><canvas id="back-crack-canvas" width="800" height="536"></canvas></div>
+      <canvas id="crack-canvas"></canvas>
+      <div id="phone-screen">
+        <div id="phone-island"></div><div id="phone-home-bar"></div>
+        <div id="phone-pages-container">
+          <div class="phone-page">
+            <div class="os-header">
+              <span>Стор. 1/2</span>
+              <span id="phone-hp-text">Стан: 100%</span>
+            </div>
+            <div class="clock-widget">
+              <div class="clock-time">12:00</div>
+              <div class="clock-date">Середа, 21 Жовтня</div>
+            </div>
+          </div>
+          <div class="phone-page">
+            <div class="os-header">
+              <span>Стор. 2/2</span>
+              <span id="current-phone-name">iPhone 17 Pro Max</span>
+            </div>
+            <div class="app-grid" id="phone-apps-grid"></div>
+          </div>
+        </div>
+        <div class="page-nav">
+          <button class="nav-btn" id="prev-page">◄</button>
+          <button class="nav-btn" id="next-page">►</button>
+        </div>
+
+        <!-- Geometry Dash App -->
+        <div class="app-screen" id="gd-app">
+          <div class="app-header">
+            <span>Geometry Dash Mini</span>
+            <button class="close-app-btn" style="background:#ff4444; border:none; color:#fff; padding:2px 8px; border-radius:4px; cursor:pointer;">X</button>
+          </div>
+          <canvas id="gd-canvas" width="320" height="400"></canvas>
+        </div>
+
+        <!-- Play Market App -->
+        <div class="app-screen" id="store-app">
+          <div class="app-header">
+            <span id="store-app-title">Play Market</span>
+            <button class="close-app-btn" style="background:#ff4444; border:none; color:#fff; padding:2px 8px; border-radius:4px; cursor:pointer;">X</button>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;">
+            <div style="font-size:40px; margin-bottom:10px;">⚠️</div>
+            <div style="font-weight:bold; font-size:14px; margin-bottom:5px;">Помилка підключення</div>
+            <div style="font-size:11px; color:#aaa;">Недостатньо інтернет-з'єднання для завантаження сторінки.</div>
+          </div>
+        </div>
+
+        <!-- TikTok App -->
+        <div class="app-screen" id="tiktok-app">
+          <div class="app-header">
+            <span>TikTok</span>
+            <button class="close-app-btn" style="background:#ff4444; border:none; color:#fff; padding:2px 8px; border-radius:4px; cursor:pointer;">X</button>
+          </div>
+          <div style="flex:1; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;">
+            <div style="font-size:50px;">🎵</div>
+            <div style="font-size:12px; color:#fff; margin-top:10px;">Рекомендації для вас</div>
+            <div style="position:absolute; right:15px; bottom:30px; display:flex; flex-direction:column; gap:15px; align-items:center;">
+              <div>❤️<br><small style="font-size:9px;">12.4K</small></div>
+              <div>💬<br><small style="font-size:9px;">482</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
